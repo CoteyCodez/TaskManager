@@ -27,7 +27,7 @@ namespace TaskManager.Business
             _applicationUserService = applicationUserService; 
         }
 
-        public async Task<TaskItem> CreateTaskAsync(TaskItem task, string userId)
+        public async Task<TaskItem> CreateTaskAsync(TaskItem task, string userId, bool isPersonal = true)
         {
             var user = await _applicationUserService.GetUserByIdAsync(userId);
 
@@ -35,21 +35,34 @@ namespace TaskManager.Business
             {
                 task.OrganizationId = user.OrganizationId;
             }
-
             else
             {
                 throw new Exception("User does not belong to an organization.");
             }
 
+            if (isPersonal == true)
+            {
+                task.PrivateTaskTargetId = user.Id;
+                task.AssignedToUserId = user.Id; 
+            }
+            else
+            {
+                task.OrganizationId = user.OrganizationId;
+            }
+
+            task.CreatedById = user.Id; 
+            
             _context.TaskItems.Add(task);
             await _context.SaveChangesAsync();
             return task;
         }
 
-        public async Task<bool> DeleteTaskAsync(int taskId, int organizationId)
+        public async Task<bool> DeleteTaskAsync(string userId, int taskId, int organizationId)
         {
+
             var targetTask = await _context.TaskItems.FindAsync(taskId);
-            if (targetTask is null || targetTask.OrganizationId != organizationId)
+            if (targetTask is null || ((targetTask.OrganizationId != organizationId) 
+                && (targetTask.PrivateTaskTargetId != userId)))
             {
                 return false;
             }
@@ -81,7 +94,7 @@ namespace TaskManager.Business
         {
             var privateUser = await _applicationUserService.GetUserByIdAsync(userId);
             return await _context.TaskItems
-                .Where(t => t.PrivateTaskTargetId == privateUser.PrivateTaskTargetId)
+                .Where(t => t.PrivateTaskTargetId == privateUser.Id)
                 .ToListAsync();
         }
         
@@ -90,7 +103,7 @@ namespace TaskManager.Business
         {
             var user = await _applicationUserService.GetUserByIdAsync(userId);
             return await _context.TaskItems
-                .Where(t => t.AssignedToUser == user)
+                .Where(t => t.AssignedToUserId == user.Id)
                 .Include(t => t.Comments)
                 .ToListAsync();
         }

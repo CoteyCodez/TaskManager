@@ -38,7 +38,7 @@ namespace TaskManager.Models
         // Only if private task 
         public string? PrivateTaskTargetId { get; set; }    //Only for private tasks
         [ForeignKey("PrivateTaskTargetId")]
-        public ApplicationUser? TargetUser { get; set; }
+        public ApplicationUser? PrivateTaskTarget { get; set; }
 
 
     }

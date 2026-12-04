@@ -38,7 +38,6 @@ namespace TaskManager.Data.DbInitializer
                 throw;
             }
 
-            Organization organization = _context.Organizations.FirstOrDefault();
 
             if (!await _roleManager.RoleExistsAsync(SD.RoleLeader))
             {
@@ -50,15 +49,24 @@ namespace TaskManager.Data.DbInitializer
                 await _roleManager.CreateAsync(new IdentityRole(SD.RoleMember));
             }
 
+            #region Initialize sample leader
 
-            ApplicationUser user = await _userManager.FindByEmailAsync("admintester@gmail.com");
-            
-            if (user == null)
+            Organization organization = _context.Organizations.FirstOrDefault();
+            if (organization == null)
+            {
+                organization = new Organization  {  Name = "Sample Organization"  };
+                _context.Organizations.Add(organization);
+                await _context.SaveChangesAsync();
+            }
+
+            ApplicationUser sampleAdmin = await _userManager.FindByEmailAsync("sampleadmin@fakemail.com");
+
+            if (sampleAdmin == null)
             {
                 var result = await _userManager.CreateAsync(new ApplicationUser
                 {
-                    UserName = "admintester@gmail.com",
-                    Email = "admintester@gmail.com",
+                    UserName = "sampleadmin@fakemail.com",
+                    Email = "sampleadmin@fakemail.com",
                     EmailConfirmed = true,
                     OrganizationId = organization.Id, 
 
@@ -66,54 +74,46 @@ namespace TaskManager.Data.DbInitializer
 
                 if (result.Succeeded)
                 {
-                    user = await _userManager.FindByEmailAsync("admintester@gmail.com");
-                    await _userManager.AddToRoleAsync(user, SD.RoleLeader);
+                    sampleAdmin = await _userManager.FindByEmailAsync("sampleadmin@fakemail.com");
+                    await _userManager.AddToRoleAsync(sampleAdmin, SD.RoleLeader);
                 }
-
-            }
-
-            else if (user.OrganizationId == null)
-            {
-                user.OrganizationId = organization.Id;
+                else
+                {
+                    throw new InvalidOperationException(
+                        $"Unable to create the sample admin: {string.Join(", ", result.Errors.Select(error => error.Description))}");
+                }
                 await _context.SaveChangesAsync();
 
-                if (!await _userManager.IsInRoleAsync(user, SD.RoleLeader))
-                {
-                    await _userManager.AddToRoleAsync(user, SD.RoleLeader);
-                }
             }
 
-
-
-            if (user != null && !_context.TaskItems.Any())
+            if (!_context.TaskItems.Any())
             {
-                user.OrganizationId = organization.Id;
-
                 _context.TaskItems.Add(new TaskItem
                 {
-                    Title = "Sample Task",
-                    Description = "This is a sample task",
+                    Title = "Personal Task",
+                    Description = "This is a sample personal task",
                     Status = "Assigned",
                     CreatedAt = DateTime.UtcNow,
                     DueDate = DateTime.UtcNow.AddDays(7),
-                    OrganizationId = organization.Id,
-                    AssignedToUserId = user.Id,
-                    CreatedById = user.Id
+                    AssignedToUserId = sampleAdmin.Id,
+                    CreatedById = sampleAdmin.Id,
+                    PrivateTaskTargetId  = sampleAdmin.Id,
                 });
 
                 await _context.SaveChangesAsync();
             }
+            #endregion
 
-            //user 2
+            #region Initialize sample member
 
-            ApplicationUser user2 = await _userManager.FindByEmailAsync("usertester@gmail.com");
+            ApplicationUser sampleUser = await _userManager.FindByEmailAsync("usertester@gmail.com");
 
-            if (user2 == null)
+            if (sampleUser == null)
             {
                 var result = await _userManager.CreateAsync(new ApplicationUser
                 {
-                    UserName = "usertester@gmail.com",
-                    Email = "usertester@gmail.com",
+                    UserName = "sampleuser@fakemail.com",
+                    Email = "sampleuser@fakemail.com",
                     EmailConfirmed = true,
                     OrganizationId = organization.Id,
 
@@ -121,22 +121,13 @@ namespace TaskManager.Data.DbInitializer
 
                 if (result.Succeeded)
                 {
-                    user2 = await _userManager.FindByEmailAsync("usertester@gmail.com");
-                    await _userManager.AddToRoleAsync(user, SD.RoleMember);
+                    sampleUser = await _userManager.FindByEmailAsync("sampleuser@fakemail.com");
+                    await _userManager.AddToRoleAsync(sampleUser, SD.RoleMember);
+                    await _context.SaveChangesAsync();
+
                 }
 
-            }
-
-            else if (user2.OrganizationId == null)
-            {
-                user2.OrganizationId = organization.Id;
-                await _context.SaveChangesAsync();
-            }
-
-            if (user2 != null && !_context.TaskItems.Any())
-            {
-                user2.OrganizationId = organization.Id;
-
+                sampleUser.OrganizationId = (await _context.Organizations.FirstOrDefaultAsync())?.Id; 
                 _context.TaskItems.Add(new TaskItem
                 {
                     Title = "User Task",
@@ -144,13 +135,15 @@ namespace TaskManager.Data.DbInitializer
                     Status = "Assigned",
                     CreatedAt = DateTime.UtcNow,
                     DueDate = DateTime.UtcNow.AddDays(7),
-                    OrganizationId = organization.Id,
-                    AssignedToUserId = user.Id,
-                    CreatedById = user.Id
+                    OrganizationId = sampleUser.OrganizationId,
+                    AssignedToUserId = sampleUser.Id,
+                    CreatedById = sampleUser.Id
                 });
-
                 await _context.SaveChangesAsync();
             }
+            #endregion
+
         }
     }
 }
+            

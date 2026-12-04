@@ -12,9 +12,9 @@ namespace TaskManager.Business.IServices
     {
         Task<IEnumerable<TaskItem>> GetAllPrivateUserTasks(string userId);
 
-        Task<TaskItem> CreateTaskAsync(TaskItem task, string userId);
+        Task<TaskItem> CreateTaskAsync(TaskItem task, string userId, bool isPersonal = true);
 
-        Task<bool> DeleteTaskAsync(int taskId, int organizationId);
+        Task<bool> DeleteTaskAsync(string userId, int taskId, int organizationId);
 
         Task<IEnumerable<TaskItem>> GetAllTasksAssignedToUserAsync(string userId);
 

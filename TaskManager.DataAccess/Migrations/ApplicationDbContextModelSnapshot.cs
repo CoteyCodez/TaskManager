@@ -17,7 +17,7 @@ namespace TaskManager.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.12")
+                .HasAnnotation("ProductVersion", "10.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -203,10 +203,6 @@ namespace TaskManager.Data.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
-
-                    b.Property<string>("PrivateTaskTargetId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
@@ -442,7 +438,7 @@ namespace TaskManager.Data.Migrations
                         .WithMany()
                         .HasForeignKey("OrganizationId");
 
-                    b.HasOne("TaskManager.Models.ApplicationUser", "TargetUser")
+                    b.HasOne("TaskManager.Models.ApplicationUser", "PrivateTaskTarget")
                         .WithMany()
                         .HasForeignKey("PrivateTaskTargetId");
 
@@ -452,7 +448,7 @@ namespace TaskManager.Data.Migrations
 
                     b.Navigation("Organization");
 
-                    b.Navigation("TargetUser");
+                    b.Navigation("PrivateTaskTarget");
                 });
 
             modelBuilder.Entity("TaskManager.Models.TaskItem", b =>

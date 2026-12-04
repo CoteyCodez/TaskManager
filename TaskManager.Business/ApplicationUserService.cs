@@ -23,7 +23,7 @@ namespace TaskManager.Business
         {
             var targetUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId);
             
-            return targetUser.PrivateTaskTargetId;
+            return targetUser.Id;
         }
 
         public async Task<IEnumerable<ApplicationUser>> GetAllUsersInOrganizationAsync(int orgId)

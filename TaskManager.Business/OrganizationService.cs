@@ -153,7 +153,7 @@ namespace TaskManager.Business.Services
 
             foreach (var task in await GetAllTasksInOrganization(userId))
             {
-                await _taskItemService.DeleteTaskAsync(task.Id, orgIdHolder);
+                await _taskItemService.DeleteTaskAsync(userId, task.Id, orgIdHolder);
             }
 
             // Delete organization after removing all users and their organization tasks

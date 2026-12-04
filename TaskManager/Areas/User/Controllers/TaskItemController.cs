@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Build.Framework;
 using Microsoft.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -76,7 +77,7 @@ namespace TaskManager.Areas.User.Controllers
             
             return View();
         }
-        public async Task<IActionResult> CreateTask()
+        public async Task<IActionResult> CreateTask(bool isPersonal = false)
         {
             ViewBag.Name = "Create Task";
             var user = await _userManager.GetUserAsync(User);
@@ -89,14 +90,18 @@ namespace TaskManager.Areas.User.Controllers
 
             TaskItemVM taskItemVM = new TaskItemVM(); 
 
-
+            
             var usersInOrg = await _organizationService.GetAllUsersInOrganization(user.Id);
-            taskItemVM.OrganizationMemberList = usersInOrg.Select(u => new SelectListItem
+            if(isPersonal == false)
             {
-                Value = u.Id,
-                Text = u.UserName,
+                taskItemVM.OrganizationMemberList = usersInOrg.Select(u => new SelectListItem
+                {
+                    Value = u.Id,
+                    Text = u.UserName,
 
-            });
+                });
+            }
+            
             taskItemVM.OrganizationId = org.Id;
             return View(taskItemVM);
 
@@ -124,10 +129,10 @@ namespace TaskManager.Areas.User.Controllers
                 Id = newTask.Id, 
                 Title = newTask.Title,
                 Description = newTask.Description,
-                //PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
+                PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
                 OrganizationId = newTask.OrganizationId,
                 Status = newTask.Status,
-                AssignedToUserId = newTask.OrganizationMemberId,
+                AssignedToUserId = user.Id,
                 CreatedAt = newTask.CreatedAt,
                 DueDate = newTask.DueDate
                 
@@ -220,18 +225,24 @@ namespace TaskManager.Areas.User.Controllers
 
             var task = await _taskItemService.GetTaskByIdAsync(taskId);
 
-            if (task.OrganizationId != user.OrganizationId)
-            {
-                return Forbid();
-            }
-
             if (task == null || taskId < 0)
             {
                 return NotFound();
             }
 
-            await _taskItemService.DeleteTaskAsync(task.Id, task.OrganizationId ?? 0);
-            return task.OrganizationId == null ? RedirectToAction("Index") : RedirectToAction("IndexAll");
+            if ((task.OrganizationId == user.OrganizationId) 
+                || (task.PrivateTaskTargetId == user.Id))
+            {
+                await _taskItemService.DeleteTaskAsync(user.Id, task.Id, task.OrganizationId ?? 0);
+                return task.OrganizationId == null ? RedirectToAction("Index") : RedirectToAction("IndexAll");
+            }
+            else
+            {
+                return Forbid(); 
+            }
+            
+
+            
         }
 
         public IActionResult Download(string filename)
@@ -255,7 +266,6 @@ namespace TaskManager.Areas.User.Controllers
             var userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             var allTasksAssignedToUser = (await _taskItemService.GetAllTasksAssignedToUserAsync(userId)).ToList();
-
             return Json(new { data = allTasksAssignedToUser });
         }
         public async Task<IActionResult> GetAllOrgTasks()
