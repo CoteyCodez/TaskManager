@@ -63,22 +63,25 @@ namespace TaskManager.Areas.User.Controllers
         [HttpPost]
         [ActionName("Leave")]
         [ValidateAntiForgeryToken]
-        public async Task<ActionResult> LeavePOST()
+        public async Task<ActionResult> LeavePOST(string userId)
         {
-            var user = await _userManager.GetUserAsync(User);
-            var idHolder = user.Id;
-            var organization = await _organizationService.GetOrganizationByUserId(idHolder);
+            var user = await _userManager.FindByIdAsync(userId);
+            var organization = await _organizationService.GetOrganizationByUserId(userId);
 
             if (user == null)
             {
-                return BadRequest("You are not part of an organization.");
+                return BadRequest("The target user is not part of an organization.");
             }
 
             if (User.IsInRole(SD.RoleLeader))
             {
-                await _organizationService.RemoveAllUsersFromOrganization(idHolder);
+                await _organizationService.RemoveAllUsersFromOrganization(userId);
                 await _organizationService.DeleteOrganization(organization.Id);
             }
+            //else
+            //{
+
+            //}
 
             await _organizationService.LeaveOrganization(user.Id, null);
 

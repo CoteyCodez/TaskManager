@@ -89,6 +89,7 @@ namespace TaskManager.Areas.User.Controllers
             }
             TaskItemVM taskItemVM = new TaskItemVM(); 
             taskItemVM.OrganizationId = org.Id;
+            taskItemVM.AssignedToUserId = user.Id;
             taskItemVM.ExternalAssignment = externalAssignment; 
 
             

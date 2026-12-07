@@ -1,6 +1,7 @@
 ﻿@using TaskManager.Models.ViewModels
-@using TaskManager.Utilities
 @model TaskItemVM
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
 
 <form method="POST" enctype="multipart/form-data" asp-action="CreateTask">
     <input asp-for="ExternalAssignment" type="hidden" />
@@ -21,7 +22,12 @@
             </select>
             <span asp-validation-for="AssignedToUserId" class="text-danger"></span>
         </div>
-    }      
+    }   
+    else{
+        var currentUser = await UserManager.GetUserAsync(User);
+
+        <input asp-for="AssignedToUserId" value="@currentUser.Id" hidden />
+    }
 
 
     <label for="file" class="form-label">Attach a file?</label>
