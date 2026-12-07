@@ -77,7 +77,7 @@ namespace TaskManager.Areas.User.Controllers
             
             return View();
         }
-        public async Task<IActionResult> CreateTask(bool isPersonal = false)
+        public async Task<IActionResult> CreateTask(bool externalAssignment = false)
         {
             ViewBag.Name = "Create Task";
             var user = await _userManager.GetUserAsync(User);
@@ -87,13 +87,15 @@ namespace TaskManager.Areas.User.Controllers
             {
                 throw new Exception("Either user or organization does not exist");
             }
-
             TaskItemVM taskItemVM = new TaskItemVM(); 
+            taskItemVM.OrganizationId = org.Id;
+            taskItemVM.ExternalAssignment = externalAssignment; 
 
             
-            var usersInOrg = await _organizationService.GetAllUsersInOrganization(user.Id);
-            if(isPersonal == false)
+            if(taskItemVM.ExternalAssignment == true)
             {
+                var usersInOrg = await _organizationService.GetAllUsersInOrganization(user.Id);
+
                 taskItemVM.OrganizationMemberList = usersInOrg.Select(u => new SelectListItem
                 {
                     Value = u.Id,
@@ -101,9 +103,9 @@ namespace TaskManager.Areas.User.Controllers
 
                 });
             }
-            
-            taskItemVM.OrganizationId = org.Id;
+
             return View(taskItemVM);
+
 
             //taskItemVM.OrganizationId = null;
             //taskItemVM.OrganizationMemberList = null; 

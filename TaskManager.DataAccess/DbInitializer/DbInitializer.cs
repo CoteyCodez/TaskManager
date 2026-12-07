@@ -106,7 +106,7 @@ namespace TaskManager.Data.DbInitializer
 
             #region Initialize sample member
 
-            ApplicationUser sampleUser = await _userManager.FindByEmailAsync("usertester@gmail.com");
+            ApplicationUser sampleUser = await _userManager.FindByEmailAsync("sampleuser@fakemail.com");
 
             if (sampleUser == null)
             {

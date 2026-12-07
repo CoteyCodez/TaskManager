@@ -10,8 +10,9 @@
     <label asp-for="Description" class="form-label">Description</label>
     <input asp-for="Description" class="form-control" />
 
-    @if(Model.IsPersonal)
+    @if(Model.ExternalAssignment == true)
     {
+       
         <div class="mb-3">
             <label asp-for="OrganizationMemberId" class="form-label">Who do you want to assign the task to? </label>
             <select asp-for="OrganizationMemberId" asp-items="Model.OrganizationMemberList" class="form-select">
