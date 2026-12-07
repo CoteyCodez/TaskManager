@@ -126,15 +126,17 @@ namespace TaskManager.Areas.User.Controllers
 
             // var membersInOrganization = await _applicationUserService.GetAllUsersInOrganizationAsync(user.OrganizationId ?? 0);
             
+            
             var model = new TaskItem
             {
                 Id = newTask.Id, 
                 Title = newTask.Title,
                 Description = newTask.Description,
-                PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
+                //PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
                 OrganizationId = newTask.OrganizationId,
+                
                 Status = newTask.Status,
-                AssignedToUserId = user.Id,
+                AssignedToUserId = newTask.AssignedToUserId,
                 CreatedAt = newTask.CreatedAt,
                 DueDate = newTask.DueDate
                 
@@ -145,8 +147,8 @@ namespace TaskManager.Areas.User.Controllers
 
             // snippet pulled from here
 
-            await _taskItemService.CreateTaskAsync(model, user.Id);
-            return model.OrganizationId == null ? RedirectToAction("Index") : RedirectToAction("IndexAll");
+            await _taskItemService.CreateTaskAsync(model);
+            return model.AssignedToUserId == user.Id ? RedirectToAction("Index") : RedirectToAction("IndexAll");
         }
 
         public async Task<IActionResult> Update(int id)
@@ -272,17 +274,11 @@ namespace TaskManager.Areas.User.Controllers
         }
         public async Task<IActionResult> GetAllOrgTasks()
         {
-            string? userId = null;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var claimsIdentity = (ClaimsIdentity)User.Identity;
-            userId = claimsIdentity?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            if (!User.IsInRole(SD.RoleLeader) && !User.IsInRole(SD.RoleMember))
-            {            
-                if (string.IsNullOrEmpty(userId))
-                {
-                    return Unauthorized();
-                }
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized();
             }
 
             var tasks = await _organizationService.GetAllTasksInOrganization(userId);

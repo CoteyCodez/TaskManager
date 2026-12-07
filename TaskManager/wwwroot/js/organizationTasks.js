@@ -5,7 +5,7 @@ $(document).ready(function () {
 })
 
 function loadDataTable() {
-    userDataTable = $('#userTblData').DataTable({
+    userDataTable = $('#orgTblData').DataTable({
         ajax: '/user/taskItem/getAllOrgTasks',     //This is the same (controller-action) URL we would search on the webpage
         pageLength: 10, 
         columns: [

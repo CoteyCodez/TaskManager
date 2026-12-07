@@ -27,31 +27,21 @@ namespace TaskManager.Business
             _applicationUserService = applicationUserService; 
         }
 
-        public async Task<TaskItem> CreateTaskAsync(TaskItem task, string userId, bool isPersonal = true)
+        public async Task<TaskItem> CreateTaskAsync(TaskItem task)
         {
-            var user = await _applicationUserService.GetUserByIdAsync(userId);
+            var user = await _applicationUserService.GetUserByIdAsync(task.AssignedToUserId);
 
             if (user.OrganizationId != null)
             {
                 task.OrganizationId = user.OrganizationId;
+                task.AssignedToUserId = user.Id;
+                task.CreatedById = user.Id;
+
             }
             else
             {
                 throw new Exception("User does not belong to an organization.");
             }
-
-            if (isPersonal == true)
-            {
-                task.PrivateTaskTargetId = user.Id;
-                task.AssignedToUserId = user.Id; 
-            }
-            else
-            {
-                task.OrganizationId = user.OrganizationId;
-            }
-
-            task.CreatedById = user.Id; 
-            
             _context.TaskItems.Add(task);
             await _context.SaveChangesAsync();
             return task;
