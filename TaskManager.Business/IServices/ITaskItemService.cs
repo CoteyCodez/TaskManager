@@ -10,7 +10,7 @@ namespace TaskManager.Business.IServices
 {
     public interface ITaskItemService
     {
-        Task<IEnumerable<TaskItem>> GetAllPrivateUserTasks(string userId);
+        //Task<IEnumerable<TaskItem>> GetAllPrivateUserTasks(string userId);
 
         Task<TaskItem> CreateTaskAsync(TaskItem task);
 

@@ -33,7 +33,7 @@ namespace TaskManager.Business
 
             if (user.OrganizationId != null)
             {
-                task.OrganizationId = user.OrganizationId;
+                task.OrganizationId = (int)user.OrganizationId;
                 task.AssignedToUserId = user.Id;
                 task.CreatedById = user.Id;
 
@@ -51,8 +51,7 @@ namespace TaskManager.Business
         {
 
             var targetTask = await _context.TaskItems.FindAsync(taskId);
-            if (targetTask is null || ((targetTask.OrganizationId != organizationId) 
-                && (targetTask.PrivateTaskTargetId != userId)))
+            if (targetTask is null || (targetTask.OrganizationId != organizationId))
             {
                 return false;
             }
@@ -80,20 +79,19 @@ namespace TaskManager.Business
             return true;
         }
 
-        public async Task<IEnumerable<TaskItem>> GetAllPrivateUserTasks(string userId)
-        {
-            var privateUser = await _applicationUserService.GetUserByIdAsync(userId);
-            return await _context.TaskItems
-                .Where(t => t.PrivateTaskTargetId == privateUser.Id)
-                .ToListAsync();
-        }
+        //public async Task<IEnumerable<TaskItem>> GetAllPrivateUserTasks(string userId)
+        //{
+        //    var privateUser = await _applicationUserService.GetUserByIdAsync(userId);
+        //    return await _context.TaskItems
+        //        .Where(t => t.PrivateTaskTargetId == privateUser.Id)
+        //        .ToListAsync();
+        //}
         
         // FIXME: Should probably move this to the organization controller to keep logic delineated well
         public async Task<IEnumerable<TaskItem>> GetAllTasksAssignedToUserAsync(string userId)
         {
-            var user = await _applicationUserService.GetUserByIdAsync(userId);
             return await _context.TaskItems
-                .Where(t => t.AssignedToUserId == user.Id)
+                .Where(t => t.AssignedToUserId == userId)
                 .Include(t => t.Comments)
                 .ToListAsync();
         }

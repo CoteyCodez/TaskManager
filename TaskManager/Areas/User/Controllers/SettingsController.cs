@@ -2,9 +2,11 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 using TaskManager.Business.IServices;
 using TaskManager.Business.Services;
 using TaskManager.Models;
+using TaskManager.Models.ViewModels;
 using TaskManager.Utilities;
 
 namespace TaskManager.Areas.User.Controllers
@@ -65,10 +67,18 @@ namespace TaskManager.Areas.User.Controllers
         [ValidateAntiForgeryToken]
         public async Task<ActionResult> LeavePOST(string userId)
         {
-            var user = await _userManager.FindByIdAsync(userId);
+            LeaveSettingsVM vm = new LeaveSettingsVM
+            {
+                Caller = await _userManager.GetUserAsync(User),
+                Target = await _userManager.FindByIdAsync(userId),
+                //OrganizationUsers = await _applicationUserService.GetAllUsersInOrganizationAsync(userId)
+                //OrganizationUsers = await _applicationUserService.GetOrganizationUsersSelectListAsync(userId)
+            };
+            var caller = await _userManager.GetUserAsync(User);
+            var target = await _userManager.FindByIdAsync(userId);
             var organization = await _organizationService.GetOrganizationByUserId(userId);
 
-            if (user == null)
+            if (target == null)
             {
                 return BadRequest("The target user is not part of an organization.");
             }
@@ -78,12 +88,19 @@ namespace TaskManager.Areas.User.Controllers
                 await _organizationService.RemoveAllUsersFromOrganization(userId);
                 await _organizationService.DeleteOrganization(organization.Id);
             }
-            //else
-            //{
+            else
+            {
+                       // public async Task<bool> LeaveOrganization(string callerId, string? targetId)
+                try
+                {
+                    await _organizationService.LeaveOrganization(caller.Id, target.Id);
+                }
+                catch (Exception ex)
+                {
+                    // Handle the exception (e.g., log it)
+                }
 
-            //}
-
-            await _organizationService.LeaveOrganization(user.Id, null);
+            }
 
             return RedirectToAction("Index", "Home", new { area = "User" });
         }

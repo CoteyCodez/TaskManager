@@ -115,14 +115,21 @@ namespace TaskManager.Business.Services
         public async Task<List<ApplicationUser>> GetAllUsersInOrganization(string userId)   //Only if admin 
         {
             var organization = await GetOrganizationByUserId(userId);
-            List<ApplicationUser> organizationMemberList = await _context.Users.Where(o => o.OrganizationId == organization.Id).ToListAsync();
+            List<ApplicationUser> organizationMemberList = 
+                await _context.Users
+                .Where(o => o.OrganizationId == organization.Id)
+                .ToListAsync();
             return organizationMemberList;
         }
 
         public async Task<List<TaskItem>> GetAllTasksInOrganization(string userId)   //Only if admin 
         {
             var organization = await GetOrganizationByUserId(userId);
-            List<TaskItem> organizationTaskList = await _context.TaskItems.Where(o => o.OrganizationId == organization.Id).ToListAsync();
+            List<TaskItem> organizationTaskList = 
+                await _context.TaskItems
+                .Where(o => o.OrganizationId == organization.Id)
+                .Include(o => o.AssignedToUser)
+                .ToListAsync();
             return organizationTaskList;
         }
         public async Task<bool> RemoveAllUsersFromOrganization(string userId)   //Only if admin 

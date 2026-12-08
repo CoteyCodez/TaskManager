@@ -23,7 +23,7 @@ namespace TaskManager.Models
         [Display(Name = "Attachment")]
         public string? AttachmentUrl { get; set; }
 
-        public string? CreatedById { get; set; }
+        public string CreatedById { get; set; }
         [ForeignKey("CreatedById")]
         public ApplicationUser? CreatedBy { get; set; }
 
@@ -31,15 +31,9 @@ namespace TaskManager.Models
         [ForeignKey("AssignedToUserId")]
         public ApplicationUser? AssignedToUser { get; set; }
 
-        public int? OrganizationId { get; set; }
+        public int OrganizationId { get; set; }
         [ForeignKey("OrganizationId")]
         public Organization? Organization { get; set; }
-
-        // Only if private task 
-        public string? PrivateTaskTargetId { get; set; }    //Only for private tasks
-        [ForeignKey("PrivateTaskTargetId")]
-        public ApplicationUser? PrivateTaskTarget { get; set; }
-
 
     }
 }

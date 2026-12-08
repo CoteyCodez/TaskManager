@@ -11,7 +11,7 @@ function loadDataTable() {
         columns: [
             { data: 'title'},      //Must match a property name of the product class
             { data: 'description' },
-            { data: 'assignedToUserId' },
+            { data: 'assignedToUser.userName' },
             { data: 'dueDate' },
             { data: 'status' },
             {

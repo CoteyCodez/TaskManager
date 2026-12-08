@@ -134,7 +134,7 @@ namespace TaskManager.Areas.User.Controllers
                 Title = newTask.Title,
                 Description = newTask.Description,
                 //PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
-                OrganizationId = newTask.OrganizationId,
+                OrganizationId = (int)newTask.OrganizationId,
                 
                 Status = newTask.Status,
                 AssignedToUserId = newTask.AssignedToUserId,
@@ -212,7 +212,7 @@ namespace TaskManager.Areas.User.Controllers
                     // Foreign keys
                     AuthorId = user.Id,
                     TaskItemId = existingTask.Id,
-                    OrganizationId = existingTask.OrganizationId ?? throw new Exception("This task is not attached to an organization."),
+                    OrganizationId = existingTask.OrganizationId,
 
                 });
             }
@@ -235,11 +235,10 @@ namespace TaskManager.Areas.User.Controllers
                 return NotFound();
             }
 
-            if ((task.OrganizationId == user.OrganizationId) 
-                || (task.PrivateTaskTargetId == user.Id))
+            if ((task.AssignedToUserId == user.Id) || _userManager.IsInRoleAsync(user, SD.RoleLeader).Result)
             {
-                await _taskItemService.DeleteTaskAsync(user.Id, task.Id, task.OrganizationId ?? 0);
-                return task.OrganizationId == null ? RedirectToAction("Index") : RedirectToAction("IndexAll");
+                await _taskItemService.DeleteTaskAsync(user.Id, task.Id, task.OrganizationId);
+                return RedirectToAction("IndexAll");
             }
             else
             {

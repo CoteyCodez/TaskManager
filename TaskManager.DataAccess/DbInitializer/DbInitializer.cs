@@ -97,7 +97,6 @@ namespace TaskManager.Data.DbInitializer
                     DueDate = DateTime.UtcNow.AddDays(7),
                     AssignedToUserId = sampleAdmin.Id,
                     CreatedById = sampleAdmin.Id,
-                    PrivateTaskTargetId  = sampleAdmin.Id,
                 });
 
                 await _context.SaveChangesAsync();
@@ -135,7 +134,7 @@ namespace TaskManager.Data.DbInitializer
                     Status = "Assigned",
                     CreatedAt = DateTime.UtcNow,
                     DueDate = DateTime.UtcNow.AddDays(7),
-                    OrganizationId = sampleUser.OrganizationId,
+                    OrganizationId = (int)sampleUser.OrganizationId,
                     AssignedToUserId = sampleUser.Id,
                     CreatedById = sampleUser.Id
                 });
