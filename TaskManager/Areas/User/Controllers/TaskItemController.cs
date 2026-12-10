@@ -57,7 +57,15 @@ namespace TaskManager.Areas.User.Controllers
 
             //var allTasksAssignedToUser = (await _taskItemService.GetAllPrivateUserTasks(user.Id)).ToList();
             //return View(allTasksAssignedToUser);
+
             var user = await _userManager.GetUserAsync(User);
+            if (await _organizationService.GetOrganizationByUserId(user.Id) == null)
+            {
+                // FIXME: Redirect to Create or Join 
+                return RedirectToAction("Join", "Organization");
+            }
+
+
             if (user == null)
             {
                 return NotFound();
@@ -70,6 +78,11 @@ namespace TaskManager.Areas.User.Controllers
         {
             ViewBag.Name = "Team Tasks";
             var user = await _userManager.GetUserAsync(User);
+            if (await _organizationService.GetOrganizationByUserId(user.Id) == null)
+            {
+                // FIXME: Redirect to Create or Join 
+                return RedirectToAction("Join", "Organization");
+            }
             if (user == null)
             {
                 return NotFound();
@@ -77,6 +90,7 @@ namespace TaskManager.Areas.User.Controllers
             
             return View();
         }
+
         public async Task<IActionResult> CreateTask(bool externalAssignment = false)
         {
             ViewBag.Name = "Create Task";
@@ -87,10 +101,11 @@ namespace TaskManager.Areas.User.Controllers
             {
                 throw new Exception("Either user or organization does not exist");
             }
-            TaskItemVM taskItemVM = new TaskItemVM(); 
+            TaskItemVM taskItemVM = new TaskItemVM();
             taskItemVM.OrganizationId = org.Id;
             taskItemVM.AssignedToUserId = user.Id;
-            taskItemVM.ExternalAssignment = externalAssignment; 
+            taskItemVM.ExternalAssignment = externalAssignment;
+            taskItemVM.CreatedById = user.Id; 
 
             
             if(taskItemVM.ExternalAssignment == true)
@@ -119,7 +134,7 @@ namespace TaskManager.Areas.User.Controllers
         public async Task<ActionResult> CreateTaskPOST(TaskItemVM newTask, IFormFile? file)
         {
             var user = await _userManager.GetUserAsync(User);
-
+            var orgId = user.OrganizationId;
             if (user == null)
             {
                 return NotFound();
@@ -134,11 +149,11 @@ namespace TaskManager.Areas.User.Controllers
                 Title = newTask.Title,
                 Description = newTask.Description,
                 //PrivateTaskTargetId = newTask.PrivateTaskTargetId, 
-                OrganizationId = (int)newTask.OrganizationId,
-                
+                OrganizationId = orgId ?? 0, 
                 Status = newTask.Status,
                 AssignedToUserId = newTask.AssignedToUserId,
                 CreatedAt = newTask.CreatedAt,
+                CreatedById = newTask.CreatedById,
                 DueDate = newTask.DueDate
                 
             };
@@ -177,7 +192,6 @@ namespace TaskManager.Areas.User.Controllers
             model.Status = currentTask.Status;
             model.OrganizationMemberId = currentTask.AssignedToUserId;
             model.OrganizationId = currentTask.OrganizationId;
-            model.Comments = currentTask.Comments;
             model.CreatedAt = currentTask.CreatedAt;
             model.DueDate = currentTask.DueDate;
 
@@ -204,18 +218,6 @@ namespace TaskManager.Areas.User.Controllers
             existingTask.Title = taskItemVM.Title;
             existingTask.Description = taskItemVM.Description;
             existingTask.Status = taskItemVM.Status;
-            if (taskItemVM.NewComment != null)
-            {
-                existingTask.Comments.Add(new Comment {
-                    Content = taskItemVM.NewComment,
-
-                    // Foreign keys
-                    AuthorId = user.Id,
-                    TaskItemId = existingTask.Id,
-                    OrganizationId = existingTask.OrganizationId,
-
-                });
-            }
             existingTask.DueDate = taskItemVM.DueDate;
 
             await _taskItemService.UpdateTaskAsync(existingTask);

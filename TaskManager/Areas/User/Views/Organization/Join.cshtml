@@ -1,7 +1,7 @@
-﻿<p>Join an organization:</p>
+<p>Join an organization:</p>
 
 <form asp-area="User" asp-controller="Organization" asp-action="Join" method="post">
-    <label>Name</label>
+    <label for="orgJoinKey">Organization join key</label>
     <input type="text" name="orgJoinKey" id="orgJoinKey" required />
     <button type="submit">Join</button>
 </form>

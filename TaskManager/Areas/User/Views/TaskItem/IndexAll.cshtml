@@ -1,4 +1,5 @@
-﻿@model List<TaskItem>
+﻿@using TaskManager.Utilities
+@model List<TaskItem>
 
 <div class="card-body" style="min-height: 500px;">
     <table id="orgTblData" class="table" style="width:100%">
@@ -16,9 +17,18 @@
 </table>
 </div>
 
-<a asp-area="User" asp-controller="TaskItem" asp-action="CreateTask" asp-route-externalAssignment="true" class="button">
-    Create New Task
-</a>
+@if(User.IsInRole(SD.RoleLeader))
+{
+    <a asp-area="User" asp-controller="TaskItem" asp-action="CreateTask" asp-route-externalAssignment="true" class="button">
+        Create New Task
+    </a>
+}
+@if (User.IsInRole(SD.RoleMember))
+{
+    <a asp-area="User" asp-controller="TaskItem" asp-action="CreateTask" asp-route-externalAssignment="false" class="button">
+        Create New Task
+    </a>
+}
 
 @section Scripts {
     <script src="~/js/organizationTasks.js" asp-append-version="true"></script>

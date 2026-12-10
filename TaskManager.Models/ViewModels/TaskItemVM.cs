@@ -20,8 +20,6 @@ namespace TaskManager.Models.ViewModels
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? DueDate { get; set; }
         public string? CreatedById { get; set; }
-        public string? NewComment { get; set; }
-        public IEnumerable<Comment>? Comments { get; set; }
 
         [ForeignKey("ApplicationUser")]
         public string? AssignedToUserId { get; set; }

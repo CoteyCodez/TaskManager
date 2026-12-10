@@ -17,8 +17,6 @@ namespace TaskManager.Models
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? DueDate { get; set; }
 
-        public ICollection<Comment>? Comments { get; set; }
-
         [ValidateNever]
         [Display(Name = "Attachment")]
         public string? AttachmentUrl { get; set; }

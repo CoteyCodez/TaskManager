@@ -23,6 +23,15 @@ namespace TaskManager.Areas.User.Controllers
             return View();
         }
 
+        public IActionResult CreateOrJoin()
+        {
+            return View(); 
+        }
+        public async Task<ActionResult> Create()
+        {
+            return View(); 
+        }
+
         [HttpPost]
         [ActionName("Create")]
         [ValidateAntiForgeryToken]
@@ -37,7 +46,7 @@ namespace TaskManager.Areas.User.Controllers
 
         public ActionResult Join()
         {
-            return View(); 
+            return View();
         }
 
         [HttpPost]
@@ -55,7 +64,21 @@ namespace TaskManager.Areas.User.Controllers
 
             await _organizationService.JoinOrganizationWithRoleMember(user.Id, orgJoinKey);
 
-            return RedirectToAction("Index", "Home", new { area = "User" });
+            return RedirectToAction("Join", "Organization", new { area = "User" });
+        }
+        public ActionResult Leave()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ActionName("Leave")]
+        [ValidateAntiForgeryToken]
+        public async Task<ActionResult> LeavePost()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            await _organizationService.LeaveOrganization(user.Id, user.Id);
+
+            return RedirectToAction("Index", "Organization", new { area = "User" });
         }
     }
 }

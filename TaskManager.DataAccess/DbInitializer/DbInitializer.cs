@@ -49,8 +49,8 @@ namespace TaskManager.Data.DbInitializer
                 await _roleManager.CreateAsync(new IdentityRole(SD.RoleMember));
             }
 
-            #region Initialize sample leader
 
+            #region Initialize organization
             Organization organization = _context.Organizations.FirstOrDefault();
             if (organization == null)
             {
@@ -58,7 +58,9 @@ namespace TaskManager.Data.DbInitializer
                 _context.Organizations.Add(organization);
                 await _context.SaveChangesAsync();
             }
+            #endregion 
 
+            #region Initialize sample leader
             ApplicationUser sampleAdmin = await _userManager.FindByEmailAsync("sampleadmin@fakemail.com");
 
             if (sampleAdmin == null)
@@ -97,6 +99,7 @@ namespace TaskManager.Data.DbInitializer
                     DueDate = DateTime.UtcNow.AddDays(7),
                     AssignedToUserId = sampleAdmin.Id,
                     CreatedById = sampleAdmin.Id,
+                    OrganizationId = organization.Id,
                 });
 
                 await _context.SaveChangesAsync();

@@ -1,4 +1,6 @@
-﻿@using TaskManager.Utilities
+﻿@using Microsoft.AspNetCore.Identity
+@using TaskManager.Utilities
+@inject UserManager<ApplicationUser> _userManager
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,24 +11,26 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    
+
     <link rel="stylesheet" href="https://cdn.datatables.net/v/dt/dt-3.0.2/datatables.min.css" asp-append-version="true" />
 
-<style>
-    /* Sidebar is a fixed width on tablet/desktop; only goes full-width/stacked on small (mobile) screens */
-    @@media (min-width: 768px) {
-        .sidebar-nav {
-            flex: 0 0 200px;
-            max-width: 200px;
-            display: flex !important;
-        }
+    <style>
+            /* Sidebar is a fixed width on tablet/desktop; only goes full-width/stacked on small (mobile) screens */
+            @@media (min-width: 768px) {
+                .sidebar-nav {
+                    flex: 0 0 200px;
+                    max-width: 200px;
+                    display: flex !important;
+                }
 
-        .main-content {
-            flex: 1 0 0%;
-            max-width: calc(100% - 200px);
-        }
-    }
-</style>
+                .main-content {
+                    flex: 1 0 0%;
+                    max-width: calc(100% - 200px);
+                }
+            }
+    </style>
+
+
 
 </head>
 <body>
@@ -47,29 +51,58 @@
             <!-- VERTICAL NAVBAR / SIDEBAR -->
             <!-- It sits alongside the main content as its own column -->
             <nav id="sidebarMenu" class="d-md-flex flex-column justify-content-center bg-black col-12 text-white sidebar-nav collapse d-md-block">
-   
-                    <div class="w-100 ">
+
+                <div class="w-100 ">
                     <ul class="nav flex-column">
-                            @* <li class="nav-item text-center">
+                        @{
+                            var user = await _userManager.GetUserAsync(User);
+                        }
+                        @* <li class="nav-item text-center">
                                 <a class="nav-link text-light text-break px-1" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                             </li> *@
-                            <li class="nav-item text-center">
-                                <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="TaskItem" asp-action="Index">Your Tasks</a>
-                            </li>
-                            <li class="nav-item text-center">
-                                <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="TaskItem" asp-action="IndexAll">Team Tasks</a>
-                            </li>
-                            @if(User.IsInRole(SD.RoleLeader))
-                            {
+                        <li class="nav-item text-center">
+                            <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="TaskItem" asp-action="Index">Your Tasks</a>
+                        </li>
+                        <li class="nav-item text-center">
+                            <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="TaskItem" asp-action="IndexAll">Team Tasks</a>
+                        </li>
+                        @if (User.IsInRole(SD.RoleLeader))
+                        {
                             <li class="nav-item text-center">
                                 <a class="nav-link text-light text-break px-1" asp-area="Leader" asp-controller="Organization" asp-action="Index">Manage Team </a>
                             </li>
-                            }                            
+                        }
+                        @*@if ((user == null))
+                        {
                             <li class="nav-item text-center">
-                                <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="Settings" asp-action="Index">Settings</a>
+                                <a class="nav-link text-light" asp-area="User" asp-controller="Organization" asp-action="Join">Settings</a>
                             </li>
+                        }*@
+                        else
+                        {
+                            
+                            if (!User.IsInRole(SD.RoleLeader) && (user != null))
+                            {
+                                if (user.OrganizationId == null)
+                                {
+                                    <li class="nav-item text-center">
+                                        <a class="nav-link text-light" asp-area="User" asp-controller="Organization" asp-action="CreateOrJoin">Settings</a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="nav-item text-center">
+                                        <a class="nav-link text-light" asp-area="User" asp-controller="Organization" asp-action="Leave">Settings</a>
+                                    </li>
+                                }
+                                    
+                            }
+                        }
+                        @*<li class="nav-item text-center">
+                                <a class="nav-link text-light text-break px-1" asp-area="User" asp-controller="Organization" asp-action="Manage">Settings</a>
+                            </li>*@
 
-                            <partial name="_LoginPartial" />
+                        <partial name="_LoginPartial" />
                     </ul>
                 </div>
             </nav>

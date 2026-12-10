@@ -1,0 +1,9 @@
+@model string
+@using TaskManager.Utilities
+
+<p>Do you want to leave the organization?</p>
+
+<form asp-area="User" asp-controller="Organization" asp-action="Leave" method="post">
+    <input type="hidden" name="userId" value="@Model" />
+    <button type="submit">Leave Organization</button>
+</form>

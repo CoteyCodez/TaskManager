@@ -73,6 +73,11 @@ namespace TaskManager.Business.Services
         }
         public async Task<Organization> CreateOrganizationWithRoleLeader(string userId, string orgName) // Can add sub-role between Creator and Member here later if you want
         {
+            if(GetOrganizationByUserId(userId) != null)
+            {
+                throw new Exception($"The user {userId} is already part of an organization!");
+            }
+
             var organization = new Organization { Name = orgName };
             _context.Organizations.Add(organization);
 
@@ -102,7 +107,10 @@ namespace TaskManager.Business.Services
 
         public async Task<Organization> GetOrganizationByUserId(string userId)
         {
-            var user = await _context.Users.Include(u => u.Organization).FirstOrDefaultAsync(u => u.Id == userId);
+            var user = await _context.Users
+                .Include(u => u.Organization)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
             var returnOrganization = user.Organization;
 
             if (user == null || returnOrganization == null)
@@ -153,6 +161,8 @@ namespace TaskManager.Business.Services
 
             foreach (var member in await GetAllUsersInOrganization(userId))
             {
+                var roles = await _userManager.GetRolesAsync(member);
+                await _userManager.RemoveFromRolesAsync(member, roles);
                 await LeaveOrganization(userId, member.Id);
             }
 
@@ -189,38 +199,42 @@ namespace TaskManager.Business.Services
             bool isAdmin = await _userManager.IsInRoleAsync(caller, SD.RoleLeader);
 
             var organization = await GetOrganizationByUserId(callerId);
+            var orgIdHolder = organization.Id; 
 
             if (isAdmin)                                // Admin removes another user
             {
                 if (isAdmin && callerId != targetId) 
                 {
                     target.OrganizationId = null;
+                    foreach (var task in await GetAllTasksInOrganization(targetId))
+                    {
+                        await _taskItemService.DeleteTaskAsync(targetId, task.Id, orgIdHolder);
+                    }
                 }
             }
 
             if (!isAdmin && callerId == targetId)      // Member removes self
             {
-                caller.OrganizationId = null;   
+                caller.OrganizationId = null;
+                foreach (var task in await _taskItemService.GetAllTasksAssignedToUserAsync(targetId))
+                {
+                    await _taskItemService.DeleteTaskAsync(targetId, task.Id, orgIdHolder); //FIXME: Only delete user tasks
+                }
             }
 
             if (isAdmin && callerId == targetId)      // Admin removes self
             {
-                var leaderTasks = await _taskItemService.GetAllTasksAssignedToUserAsync(callerId);
-                var nextUser = await _context.Users.FirstOrDefaultAsync(u => u.OrganizationId == organization.Id && u.Id != callerId);
+                var allTasks = await _taskItemService.GetAllTasksInOrganization(caller);
+                var nonLeaderTasks = allTasks.Where(t => t.AssignedToUserId != callerId).ToList();
                 
-                if (nextUser != null)
-                {
-                    foreach (var task in leaderTasks)
-                    {
-                        task.AssignedToUserId = nextUser.Id;
-                    }
-                }
-
-                else
+                var otherUsers = await _context.Users.Where(u => u.OrganizationId == organization.Id && u.Id != callerId).ToListAsync(); 
+                
+                if (otherUsers.Any())
                 {
                     await RemoveAllUsersFromOrganization(callerId);
                     await DeleteOrganization(organization.Id);
                 }
+
             }
 
             await _context.SaveChangesAsync();
